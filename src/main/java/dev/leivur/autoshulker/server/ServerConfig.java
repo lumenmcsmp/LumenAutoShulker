@@ -1,0 +1,57 @@
+package dev.leivur.autoshulker.server;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.leivur.autoshulker.AutoShulker;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** Server rules, config/autoshulker-server.json. A broken file is never overwritten: defaults are used until it is fixed. */
+public final class ServerConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static volatile ServerConfig current = new ServerConfig();
+
+    public boolean enabled = true;
+    /** Store items that would not fit when picked up. */
+    public boolean autoPickup = true;
+    /** Store the leftover of a shift-click out of a container when the inventory is full. */
+    public boolean shiftClick = true;
+    /** Dimension ids where the mod does nothing, e.g. "minecraft:the_end". */
+    public List<String> disabledDimensions = new ArrayList<>();
+
+    public static ServerConfig get() { return current; }
+
+    private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("autoshulker-server.json"); }
+
+    public static synchronized void load() {
+        Path f = file();
+        if (!Files.exists(f)) {
+            current = new ServerConfig();
+            save();
+            return;
+        }
+        try {
+            ServerConfig c = GSON.fromJson(Files.readString(f), ServerConfig.class);
+            if (c == null) throw new IllegalStateException("empty file");
+            if (c.disabledDimensions == null) c.disabledDimensions = new ArrayList<>();
+            current = c;
+        } catch (IOException | RuntimeException e) {
+            AutoShulker.LOGGER.error("Broken {}, using defaults and leaving the file untouched", f, e);
+            current = new ServerConfig();
+        }
+    }
+
+    public static synchronized void save() {
+        try {
+            Files.writeString(file(), GSON.toJson(current));
+        } catch (IOException e) {
+            AutoShulker.LOGGER.error("Could not save config", e);
+        }
+    }
+
+    public boolean activeIn(String dimensionId) { return enabled && !disabledDimensions.contains(dimensionId); }
+}

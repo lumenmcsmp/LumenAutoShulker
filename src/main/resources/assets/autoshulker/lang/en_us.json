@@ -1,0 +1,12 @@
+{
+  "autoshulker.stored": "%s x %s stored in shulkers",
+  "autoshulker.options.title": "AutoShulker",
+  "autoshulker.options.pickup": "Store pickups when full",
+  "autoshulker.options.pickup_tip": "Items you pick up that do not fit go into your shulker boxes.",
+  "autoshulker.options.shift": "Store shift-click leftovers",
+  "autoshulker.options.shift_tip": "Shift-clicking out of a container into a full inventory sends the rest to shulkers.",
+  "autoshulker.options.skip_locked": "Skip shulkers in locked slots",
+  "autoshulker.options.skip_locked_tip": "Needs TidyUp. A shulker in a slot you locked is never filled automatically.",
+  "autoshulker.options.actionbar": "Show message",
+  "autoshulker.options.sound": "Play sound"
+}

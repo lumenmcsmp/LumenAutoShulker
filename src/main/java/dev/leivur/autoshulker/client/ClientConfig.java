@@ -1,0 +1,56 @@
+package dev.leivur.autoshulker.client;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import dev.leivur.autoshulker.AutoShulker;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+/** Per-player settings at config/autoshulker-client.json. The first three are sent to the server. */
+public final class ClientConfig {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static ClientConfig instance = new ClientConfig();
+
+    public boolean autoPickup = true;
+    public boolean shiftClick = true;
+    /** Leave shulkers in TidyUp-locked slots alone (needs TidyUp). */
+    public boolean skipLockedBoxes = true;
+    public boolean actionBar = true;
+    public boolean sound = false;
+
+    public static ClientConfig get() { return instance; }
+
+    private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("autoshulker-client.json"); }
+
+    public static void load() {
+        try {
+            if (Files.exists(file())) {
+                ClientConfig read = GSON.fromJson(Files.readString(file()), ClientConfig.class);
+                if (read != null) instance = read;
+            }
+        } catch (IOException | RuntimeException e) {
+            AutoShulker.LOGGER.error("Could not read {}, using defaults", file(), e);
+        }
+    }
+
+    public static void save() {
+        try {
+            Files.writeString(file(), GSON.toJson(instance));
+        } catch (IOException e) {
+            AutoShulker.LOGGER.error("Could not write {}", file(), e);
+        }
+    }
+
+    /** TidyUp's lock mask by reflection (optional dependency). 0 when TidyUp is missing or anything fails. */
+    public static long tidyMask() {
+        if (!FabricLoader.getInstance().isModLoaded("tidyup")) return 0L;
+        try {
+            Object r = Class.forName("dev.leivur.tidyup.client.LockStore").getMethod("mask").invoke(null);
+            return r instanceof Long l ? l : 0L;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return 0L;
+        }
+    }
+}
