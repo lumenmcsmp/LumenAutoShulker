@@ -26,4 +26,16 @@ class ConfigMigrationTest {
         assertFalse(ConfigMigration.migrate(dir, "old.json", "new.json"));
         assertFalse(Files.exists(dir.resolve("new.json")));
     }
+
+    @Test
+    void backupBrokenKeepsTheUserText(@TempDir Path dir) throws IOException {
+        Path f = dir.resolve("c.json");
+        assertNull(ConfigMigration.backupBroken(f));
+        Files.writeString(f, "{ broken");
+        Path one = ConfigMigration.backupBroken(f);
+        Path two = ConfigMigration.backupBroken(f);
+        assertNotEquals(one, two);
+        assertEquals("{ broken", Files.readString(one));
+        assertEquals("{ broken", Files.readString(two));
+    }
 }

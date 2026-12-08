@@ -36,7 +36,12 @@ public final class ServerConfig {
 
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("lumenautoshulker-server.json"); }
 
-    public static synchronized void load() {
+    /** True while the file on disk could not be parsed: it is never overwritten until a load succeeds. */
+    private static boolean brokenOnDisk;
+    private static boolean loadedOnce;
+
+    /** Loads the file. Returns false when it is broken: the previous settings stay (defaults on the first load) and the file is left alone. */
+    public static synchronized boolean load() {
         Path f = file();
         try {
             if (dev.lumenmc.autoshulker.logic.ConfigMigration.migrate(f.getParent(), "autoshulker-server.json", "lumenautoshulker-server.json"))
@@ -46,25 +51,41 @@ public final class ServerConfig {
         }
         if (!Files.exists(f)) {
             current = new ServerConfig();
+            brokenOnDisk = false;
+            loadedOnce = true;
             save();
-            return;
+            return true;
         }
         try {
             ServerConfig c = GSON.fromJson(Files.readString(f), ServerConfig.class);
             if (c == null) throw new IllegalStateException("empty file");
             if (c.disabledDimensions == null) c.disabledDimensions = new ArrayList<>();
             current = c;
+            brokenOnDisk = false;
+            loadedOnce = true;
+            return true;
         } catch (IOException | RuntimeException e) {
-            LumenAutoShulker.LOGGER.error("Broken {}, using defaults and leaving the file untouched", f, e);
-            current = new ServerConfig();
+            brokenOnDisk = true;
+            if (!loadedOnce) current = new ServerConfig();
+            loadedOnce = true;
+            LumenAutoShulker.LOGGER.error("Broken {}, using {} and leaving the file untouched (fix it, then /autoshulker reload)", f,
+                    "the previous settings or defaults", e);
+            return false;
         }
     }
 
-    public static synchronized void save() {
+    /** Writes the config. Refuses (returns false) while the file on disk is broken, so the user's text is never overwritten. */
+    public static synchronized boolean save() {
+        if (brokenOnDisk) {
+            LumenAutoShulker.LOGGER.error("Not saving: {} is broken. Fix it and run /autoshulker reload.", file());
+            return false;
+        }
         try {
             Files.writeString(file(), GSON.toJson(current));
+            return true;
         } catch (IOException e) {
             LumenAutoShulker.LOGGER.error("Could not save config", e);
+            return false;
         }
     }
 

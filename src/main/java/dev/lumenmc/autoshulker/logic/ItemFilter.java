@@ -19,6 +19,8 @@ public final class ItemFilter {
     public static final int OFF = 0, ALLOW = 1, DENY = 2;
     /** Hard cap on entries per player, also enforced by the server. */
     public static final int MAX_ENTRIES = 200;
+    /** Longest entry the wire format takes (PrefsPayload.writeUtf limit); longer ones are dropped so the client never fails to send. */
+    public static final int MAX_ID_LENGTH = 128;
     public static final ItemFilter NONE = new ItemFilter(OFF, List.of());
 
     private final int mode;
@@ -61,7 +63,7 @@ public final class ItemFilter {
         String t = s.trim().toLowerCase(java.util.Locale.ROOT);
         boolean tag = t.startsWith("#");
         String body = tag ? t.substring(1) : t;
-        if (body.isEmpty() || body.endsWith(":")) return null;
+        if (body.isEmpty() || body.endsWith(":") || t.length() > MAX_ID_LENGTH) return null;
         Identifier id = Identifier.tryParse(body);
         return id == null ? null : (tag ? "#" : "") + id;
     }

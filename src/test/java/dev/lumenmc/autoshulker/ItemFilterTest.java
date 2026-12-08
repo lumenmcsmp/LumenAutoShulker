@@ -106,4 +106,17 @@ class ItemFilterTest {
         for (int i = 0; i < 900; i++) c.writeUtf("m:i" + i);
         assertEquals(ItemFilter.MAX_ENTRIES, PrefsPayload.CODEC.decode(c).filter().entries().size());
     }
+
+    @Test
+    void entriesLongerThanTheWireLimitAreDropped() {
+        String longId = "minecraft:" + "a".repeat(200);
+        assertNull(ItemFilter.canonical(longId));
+        assertNull(ItemFilter.canonical("#" + longId));
+        ItemFilter f = new ItemFilter(ItemFilter.ALLOW, List.of(longId, "minecraft:stone"));
+        assertEquals(List.of("minecraft:stone"), f.entries());
+        // what the client would send always encodes
+        RegistryFriendlyByteBuf b = buf();
+        PrefsPayload.CODEC.encode(b, new PrefsPayload(true, true, false, 0L, false, f));
+        assertEquals(f, PrefsPayload.CODEC.decode(b).filter());
+    }
 }

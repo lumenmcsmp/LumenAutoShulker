@@ -27,6 +27,8 @@ public abstract class InventoryMixin {
         if (slot != -1 || stack.isEmpty()) return; // fast path: everything fit
         Inventory inv = (Inventory) (Object) this;
         if (!(inv.player instanceof ServerPlayer sp) || !PlayerPrefs.pickup(sp) || !Overflow.active(sp)) return;
-        if (Overflow.toShulkers(sp, stack) > 0) cir.setReturnValue(true);
+        // Contract of Inventory.add: true only when something was added AND the caller must not drop the rest (vanilla
+        // answers false on a partial add). Callers such as handleExtraItemsCreatedOnUse drop the remainder on false only.
+        if (Overflow.toShulkers(sp, stack) > 0 && stack.isEmpty()) cir.setReturnValue(true);
     }
 }

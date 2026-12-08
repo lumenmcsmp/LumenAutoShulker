@@ -30,6 +30,9 @@ public final class ClientConfig {
 
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("lumenautoshulker-client.json"); }
 
+    /** The file on disk could not be parsed: the first save copies it to .broken before writing. */
+    private static boolean brokenOnDisk;
+
     public static void load() {
         try {
             if (dev.lumenmc.autoshulker.logic.ConfigMigration.migrate(file().getParent(), "autoshulker-client.json", "lumenautoshulker-client.json"))
@@ -39,15 +42,23 @@ public final class ClientConfig {
                 if (read != null) {
                     if (read.filterEntries == null) read.filterEntries = new java.util.ArrayList<>();
                     instance = read;
+                } else {
+                    brokenOnDisk = true;
                 }
             }
         } catch (IOException | RuntimeException e) {
-            LumenAutoShulker.LOGGER.error("Could not read {}, using defaults", file(), e);
+            brokenOnDisk = true;
+            LumenAutoShulker.LOGGER.error("Could not read {}, using defaults (the file is kept as .broken before it is overwritten)", file(), e);
         }
     }
 
     public static void save() {
         try {
+            if (brokenOnDisk) {
+                java.nio.file.Path copy = dev.lumenmc.autoshulker.logic.ConfigMigration.backupBroken(file());
+                LumenAutoShulker.LOGGER.warn("Saved over a broken config; the old text is in {}", copy);
+                brokenOnDisk = false;
+            }
             Files.writeString(file(), GSON.toJson(instance));
         } catch (IOException e) {
             LumenAutoShulker.LOGGER.error("Could not write {}", file(), e);

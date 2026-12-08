@@ -34,7 +34,10 @@ public final class LumenAutoShulkerCommands {
         return Commands.literal("autoshulker")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("reload").executes(ctx -> {
-                    ServerConfig.load();
+                    if (!ServerConfig.load()) {
+                        ctx.getSource().sendFailure(Component.literal("LumenAutoShulker config is broken, kept the current settings and left the file untouched. See the log."));
+                        return 0;
+                    }
                     ctx.getSource().sendSuccess(() -> Component.literal("LumenAutoShulker config reloaded."), true);
                     return 1;
                 }))
@@ -59,7 +62,10 @@ public final class LumenAutoShulkerCommands {
                                     }
                                     boolean v = BoolArgumentType.getBool(ctx, "value");
                                     put(ServerConfig.get(), o, v);
-                                    ServerConfig.save();
+                                    if (!ServerConfig.save()) {
+                                        ctx.getSource().sendFailure(Component.literal("Applied until restart, but the config file is broken so it was NOT saved. Fix it and run /autoshulker reload."));
+                                        return 0;
+                                    }
                                     ctx.getSource().sendSuccess(() -> Component.literal("Saved: " + o + " = " + v), true);
                                     return 1;
                                 }))))
@@ -67,14 +73,20 @@ public final class LumenAutoShulkerCommands {
                         .then(Commands.literal("add").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
                             String id = StringArgumentType.getString(ctx, "id");
                             if (!ServerConfig.get().disabledDimensions.contains(id)) ServerConfig.get().disabledDimensions.add(id);
-                            ServerConfig.save();
+                            if (!ServerConfig.save()) {
+                                ctx.getSource().sendFailure(Component.literal("Applied until restart, but the config file is broken so it was NOT saved."));
+                                return 0;
+                            }
                             ctx.getSource().sendSuccess(() -> Component.literal("Disabled in " + id), true);
                             return 1;
                         })))
                         .then(Commands.literal("remove").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
                             String id = StringArgumentType.getString(ctx, "id");
                             ServerConfig.get().disabledDimensions.remove(id);
-                            ServerConfig.save();
+                            if (!ServerConfig.save()) {
+                                ctx.getSource().sendFailure(Component.literal("Applied until restart, but the config file is broken so it was NOT saved."));
+                                return 0;
+                            }
                             ctx.getSource().sendSuccess(() -> Component.literal("Enabled again in " + id), true);
                             return 1;
                         }))));

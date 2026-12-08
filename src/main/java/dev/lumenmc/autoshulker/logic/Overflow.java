@@ -30,7 +30,7 @@ public final class Overflow {
         List<ShulkerStore.Box> boxes = new ArrayList<>();
         for (int i = 0; i < 36; i++) {
             ItemStack s = inv.getItem(i);
-            if (!ShulkerStore.isShulker(s)) continue;
+            if (!ShulkerStore.usable(s)) continue;
             if (prefs.skipLockedBoxes() && (prefs.lockMask() & (1L << i)) != 0) continue;
             boxes.add(ShulkerStore.boxOf(s));
         }

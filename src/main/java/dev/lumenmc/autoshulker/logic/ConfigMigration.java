@@ -16,4 +16,13 @@ public final class ConfigMigration {
         Files.copy(from, to);
         return true;
     }
+
+    /** Copies an unreadable config to name.broken (name.broken.1, ...) so overwriting it never destroys the user's text. Returns the copy, or null. */
+    public static Path backupBroken(Path file) throws IOException {
+        if (!Files.isRegularFile(file)) return null;
+        Path to = file.resolveSibling(file.getFileName() + ".broken");
+        for (int i = 1; Files.exists(to); i++) to = file.resolveSibling(file.getFileName() + ".broken." + i);
+        Files.copy(file, to);
+        return to;
+    }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+Bug pass (no network or config format change; 0.4.x clients and servers keep working).
+- Fixed: when only part of a pickup fitted into the shulkers, `Inventory.add` still answered "all added", so callers that drop the leftover on failure (extra items from using an item, `/loot give`, ...) lost it, and item pickups double counted the stat. It now answers like vanilla (false while items are left).
+- Fixed: shulkers with an unopened loot table (`container_loot`) are skipped (the loot is rolled into the free slots on first open and would be cut), and so are shulkers whose contents list is longer than 27 slots (rewriting it dropped the extra items).
+- Fixed: a broken `lumenautoshulker-server.json` was overwritten by `/autoshulker set|dimension` and `/autoshulker reload` reported success while resetting the running settings to defaults. Now save is refused, reload keeps the current settings and says the file is broken. A broken client config is copied to `.broken` before the first save.
+- Fixed: a hand-edited filter entry longer than 128 characters made the client fail to send its preferences; such entries are now ignored.
+- Tests: partial store, loot and oversized shulkers, named/different-component stacks, broken config, long entries, backup of a broken file.
+
 ## 0.4.1
 - Works with LumenBackpacks 0.4.0 (27/54/81/108 slots, scrolling): shulkers in any storage slot, including above slot 54, are used, with the backpack worn and its window open and scrolled. Now requires LumenBackpacks >=0.4.0 for the integration (`recommends` updated).
 - Keybinds are now unbound by default: this mod registers no key (checked), nothing to change.

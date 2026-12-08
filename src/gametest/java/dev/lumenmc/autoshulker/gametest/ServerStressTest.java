@@ -50,6 +50,9 @@ public class ServerStressTest implements ModInitializer {
             disabledAndDimension();
             playerPrefs();
             alwaysMode();
+            partialAddReturnsFalse();
+            lootShulkerSkipped();
+            brokenServerConfig();
             filterRules();
             filterLimit();
             fuzz();
@@ -238,6 +241,51 @@ public class ServerStressTest implements ModInitializer {
         check(inv3.getItem(20).is(Items.DIRT) && inBoxes(inv3, Items.STONE) == 27 * 64, "always with full shulker lost items");
         dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
         log("always mode OK");
+    }
+
+    /** Inventory.add must say false while items are left over (callers drop the rest on false), even after a partial store. */
+    private void partialAddReturnsFalse() {
+        Inventory inv = fullInventory(0);
+        for (int i = 0; i < 26; i++) ShulkerStore.insert(inv.getItem(0), new ItemStack(Items.STONE, 64));
+        // exactly one empty slot left: room for 64 dirt
+        Map<String, Long> before = count(inv, null);
+        ItemStack in = new ItemStack(Items.DIRT, 100);
+        boolean ok = inv.add(in);
+        check(!ok && in.getCount() == 36, "partial: add=" + ok + " left=" + in.getCount());
+        check(inBoxes(inv, Items.DIRT) == 64, "partial: shulker holds " + inBoxes(inv, Items.DIRT));
+        before.merge("minecraft:dirt", 64L, Long::sum);
+        check(before.equals(count(inv, null)), "partial: not conserved");
+        log("partial store returns false OK");
+    }
+
+    private void lootShulkerSkipped() {
+        Inventory inv = fullInventory(0, 1);
+        inv.getItem(0).set(net.minecraft.core.component.DataComponents.CONTAINER_LOOT, new net.minecraft.world.item.component.SeededContainerLoot(
+                net.minecraft.world.level.storage.loot.BuiltInLootTables.SPAWN_BONUS_CHEST, 0L));
+        inv.add(new ItemStack(Items.DIRT, 10));
+        int loot = 0;
+        for (ItemStack s : ShulkerStore.read(inv.getItem(0))) loot += s.getCount();
+        check(loot == 0 && inBoxes(inv, Items.DIRT) == 10, "loot shulker was filled (" + loot + ")");
+        log("loot-table shulker skipped OK");
+    }
+
+    /** A broken config is never overwritten, and a failed reload keeps the running settings. */
+    private void brokenServerConfig() throws java.io.IOException {
+        java.nio.file.Path f = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("lumenautoshulker-server.json");
+        String good = java.nio.file.Files.readString(f);
+        ServerConfig.get().autoPickup = false;
+        try {
+            java.nio.file.Files.writeString(f, "{ not json");
+            check(!ServerConfig.load(), "broken config reported as loaded");
+            check(!ServerConfig.get().autoPickup, "reload of a broken file replaced the running settings");
+            check(!ServerConfig.save(), "save went through on a broken file");
+            check(java.nio.file.Files.readString(f).equals("{ not json"), "broken config was overwritten");
+        } finally {
+            java.nio.file.Files.writeString(f, good);
+            check(ServerConfig.load(), "good config did not load again");
+            ServerConfig.get().autoPickup = true;
+        }
+        log("broken server config untouched OK");
     }
 
     private void filterRules() {

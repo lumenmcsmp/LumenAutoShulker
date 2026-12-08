@@ -23,7 +23,7 @@ public final class BackpackShulkers {
             // backpacksOf puts the worn one first; skip it when nothing is worn (then the first is a carried one).
             if (bags.isEmpty() || bags.get(0).owner() != WornBackpack.get(p)) return out;
             for (ItemContainerView child : ItemContainers.childrenOf(bags.get(0))) {
-                if (ShulkerStore.isShulker(child.owner())) out.add(new ViewBox(child));
+                if (ShulkerStore.usable(child.owner())) out.add(new ViewBox(child));
             }
         } catch (RuntimeException | LinkageError e) {
             dev.lumenmc.autoshulker.LumenAutoShulker.LOGGER.warn("LumenBackpacks API failed, ignoring backpack shulkers", e);

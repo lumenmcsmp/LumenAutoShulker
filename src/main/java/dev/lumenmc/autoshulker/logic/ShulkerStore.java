@@ -22,6 +22,16 @@ public final class ShulkerStore {
         return s.getCount() == 1 && s.getItem() instanceof BlockItem bi && bi.getBlock() instanceof ShulkerBoxBlock;
     }
 
+    /**
+     * A shulker this mod may fill: a single box that is not an unopened loot container (container_loot would be rolled into the
+     * remaining free slots on first open and the overflow lost) and whose contents fit our 27 slots (rewriting a longer
+     * contents list would drop the items past slot 27).
+     */
+    public static boolean usable(ItemStack s) {
+        return isShulker(s) && !s.has(DataComponents.CONTAINER_LOOT)
+                && s.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).size() <= SLOTS;
+    }
+
     /** Can this stack go into a shulker at all (no shulkers inside shulkers, respects vanilla's nesting rule). */
     public static boolean storable(ItemStack s) {
         return !s.isEmpty() && s.getItem().canFitInsideContainerItems()
@@ -46,7 +56,7 @@ public final class ShulkerStore {
 
     /** Moves as much of {@code in} as fits into {@code box} (partial stacks first, then empty slots). Returns the count moved; {@code in} shrinks. */
     public static int insert(ItemStack box, ItemStack in) {
-        if (!isShulker(box) || !storable(in)) return 0;
+        if (!usable(box) || !storable(in)) return 0;
         NonNullList<ItemStack> items = read(box);
         int before = in.getCount();
         for (ItemStack s : items) {
@@ -81,7 +91,7 @@ public final class ShulkerStore {
     public static Box boxOf(ItemStack box) { return new StackBox(box); }
 
     private record StackBox(ItemStack box) implements Box {
-        @Override public boolean holds(ItemStack like) { return isShulker(box) && ShulkerStore.holds(box, like); }
+        @Override public boolean holds(ItemStack like) { return usable(box) && ShulkerStore.holds(box, like); }
         @Override public int insert(ItemStack in) { return ShulkerStore.insert(box, in); }
     }
 

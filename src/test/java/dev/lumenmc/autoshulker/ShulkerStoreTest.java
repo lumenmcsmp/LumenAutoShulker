@@ -121,4 +121,53 @@ class ShulkerStoreTest {
         ItemStack box = new ItemStack(Items.DYED_SHULKER_BOX.red());
         assertEquals(0, ShulkerStore.storeInto(List.of(a, b), box));
     }
+
+    @Test
+    void lootContainerShulkerIsNotUsable() {
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        assertTrue(ShulkerStore.usable(box));
+        box.set(DataComponents.CONTAINER_LOOT,
+                new net.minecraft.world.item.component.SeededContainerLoot(net.minecraft.world.level.storage.loot.BuiltInLootTables.SPAWN_BONUS_CHEST, 0L));
+        assertFalse(ShulkerStore.usable(box));
+        ItemStack in = new ItemStack(Items.DIRT, 5);
+        assertEquals(0, ShulkerStore.insert(box, in));
+        assertEquals(5, in.getCount());
+        assertEquals(0, ShulkerStore.store(List.of(box), in));
+    }
+
+    @Test
+    void oversizedContentsAreNeverRewritten() {
+        // Contents with an item in slot 30 (only reachable with commands): rewriting 27 slots would drop it.
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        java.util.List<ItemStack> long40 = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) long40.add(i == 30 ? new ItemStack(Items.DIAMOND, 9) : ItemStack.EMPTY);
+        box.set(DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(long40));
+        ItemStack in = new ItemStack(Items.DIRT, 5);
+        assertEquals(0, ShulkerStore.insert(box, in));
+        assertEquals(5, in.getCount());
+        assertEquals(9, box.get(DataComponents.CONTAINER).itemCopies().filter(x -> x.is(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum());
+    }
+
+    @Test
+    void namedAndDifferentComponentStacksStayDistinctAndIntact() {
+        ItemStack box = new ItemStack(Items.SHULKER_BOX);
+        ItemStack plain = new ItemStack(Items.DIAMOND_SWORD);
+        ItemStack named = new ItemStack(Items.DIAMOND_SWORD);
+        named.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Excalibur"));
+        named.set(DataComponents.REPAIR_COST, 7);
+        ItemStack n2 = named.copy();
+        ItemStack dirt = new ItemStack(Items.DIRT, 10);
+        dirt.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("special"));
+        ItemStack namedDirt = dirt.copy();
+        ItemStack dirt2 = new ItemStack(Items.DIRT, 10);
+        assertEquals(1, ShulkerStore.insert(box, plain));
+        assertEquals(1, ShulkerStore.insert(box, named));
+        assertEquals(10, ShulkerStore.insert(box, dirt));
+        assertEquals(10, ShulkerStore.insert(box, dirt2));
+        assertEquals(1, total(box, n2));
+        assertEquals(10, total(box, namedDirt));
+        assertEquals(10, total(box, new ItemStack(Items.DIRT)));
+        ItemStack found = ShulkerStore.read(box).stream().filter(x -> x.is(Items.DIAMOND_SWORD) && x.has(DataComponents.CUSTOM_NAME)).findFirst().orElseThrow();
+        assertTrue(ItemStack.isSameItemSameComponents(found, n2));
+    }
 }

@@ -18,7 +18,7 @@ public record PrefsPayload(boolean autoPickup, boolean shiftClick, boolean skipL
     public static final Type<PrefsPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath("lumenautoshulker", "prefs_v2"));
     /** Anything above this is a broken or hostile client and is rejected outright; the server's own limit is applied later. */
     static final int HARD_MAX = 1000;
-    static final int MAX_ID_LENGTH = 128;
+    static final int MAX_ID_LENGTH = ItemFilter.MAX_ID_LENGTH;
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PrefsPayload> CODEC = StreamCodec.of(PrefsPayload::write, PrefsPayload::read);
 
