@@ -53,6 +53,8 @@ public class ServerStressTest implements ModInitializer {
             filterRules();
             filterLimit();
             fuzz();
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("lumenbackpacks")) new BackpackTests(player, this::check).run();
+            else log("lumenbackpacks not loaded: backpack tests skipped");
         } catch (Throwable t) {
             t.printStackTrace();
             fail("exception " + t);
@@ -344,7 +346,7 @@ public class ServerStressTest implements ModInitializer {
         if (!s.isEmpty()) m.merge(BuiltInName.of(s), (long) s.getCount(), Long::sum);
     }
 
-    private void check(boolean ok, String msg) {
+    void check(boolean ok, String msg) {
         if (!ok) fail(msg);
     }
 

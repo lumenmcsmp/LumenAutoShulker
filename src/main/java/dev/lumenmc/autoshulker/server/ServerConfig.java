@@ -20,6 +20,10 @@ public final class ServerConfig {
     public boolean autoPickup = true;
     /** Store the leftover of a shift-click out of a container when the inventory is full. */
     public boolean shiftClick = true;
+    /** Also use the shulkers inside the worn LumenBackpacks backpack (needs that mod; ignored without it). */
+    public boolean useBackpackShulkers = true;
+    /** With useBackpackShulkers: try the backpack's shulkers before the inventory ones (default: inventory first). */
+    public boolean backpackFirst = false;
     /** Dimension ids where the mod does nothing, e.g. "minecraft:the_end". */
     public List<String> disabledDimensions = new ArrayList<>();
 

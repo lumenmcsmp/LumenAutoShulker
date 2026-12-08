@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+- Shulkers inside the worn LumenBackpacks backpack are used too (optional mod, server side, through its container API). Same rules as inventory shulkers: insert only, never nested, player filter and when-full/always mode apply, a shulker already holding the item goes first, then any with room
+- Order: inventory shulkers before backpack ones by default. A backpack shulker that already holds the item still beats an empty inventory shulker
+- Only the WORN backpack counts, not backpacks carried in the inventory
+- Server config: `useBackpackShulkers` (default true) and `backpackFirst` (default false); both in `/autoshulker set`. Without LumenBackpacks nothing changes (the API is only touched by `logic/BackpackShulkers`, loaded only when the mod is present)
+- New tests: fake-box unit tests; headless server test with both mods (worn backpack with shulkers: pickup, order, holder first, filter, always mode, carried backpack ignored, full shulker, conservation, saved in the backpack)
+- No client or network change: 0.3.x clients keep working
+
 ## 0.3.0
 - New per-player option "Store pickups": only when the inventory is full (default, as before) or always (eligible items go to your shulkers first, even with free slots)
 - New item filter: off, allow list (only listed) or deny list (all but listed). Entries are items or item tags. Edit it from the options screen: add from the item picker, add the item in your hand, add a tag by typing it, remove with the X button

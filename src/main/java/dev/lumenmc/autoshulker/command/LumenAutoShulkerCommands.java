@@ -10,18 +10,24 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
-/** /autoshulker show | reload | set <enabled|autoPickup|shiftClick> <bool> | dimension add|remove <id>, for operators. */
+/** /autoshulker show | reload | set <enabled|autoPickup|shiftClick|useBackpackShulkers|backpackFirst> <bool> | dimension add|remove <id>, for operators. */
 public final class LumenAutoShulkerCommands {
-    private static final List<String> OPTIONS = List.of("enabled", "autoPickup", "shiftClick");
+    private static final List<String> OPTIONS = List.of("enabled", "autoPickup", "shiftClick", "useBackpackShulkers", "backpackFirst");
 
     private LumenAutoShulkerCommands() {}
 
     private static boolean get(ServerConfig c, String o) {
-        return switch (o) { case "enabled" -> c.enabled; case "autoPickup" -> c.autoPickup; default -> c.shiftClick; };
+        return switch (o) {
+            case "enabled" -> c.enabled; case "autoPickup" -> c.autoPickup; case "useBackpackShulkers" -> c.useBackpackShulkers;
+            case "backpackFirst" -> c.backpackFirst; default -> c.shiftClick;
+        };
     }
 
     private static void put(ServerConfig c, String o, boolean v) {
-        switch (o) { case "enabled" -> c.enabled = v; case "autoPickup" -> c.autoPickup = v; default -> c.shiftClick = v; }
+        switch (o) {
+            case "enabled" -> c.enabled = v; case "autoPickup" -> c.autoPickup = v; case "useBackpackShulkers" -> c.useBackpackShulkers = v;
+            case "backpackFirst" -> c.backpackFirst = v; default -> c.shiftClick = v;
+        }
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {

@@ -22,6 +22,9 @@ dependencies {
     // LumenUI: shared GUI library (client only, optional). Release jar in libs/, not committed.
     compileOnly(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
     localRuntime(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar"))
+    // LumenBackpacks: optional server-side API (backpack shulkers). Release jar in libs/, not committed. Only logic/BackpackShulkers touches it.
+    compileOnly(files("libs/lumenbackpacks-${property("deps.lumenbackpacks")}+${property("deps.minecraft")}.jar"))
+    localRuntime(files("libs/lumenbackpacks-${property("deps.lumenbackpacks")}+${property("deps.minecraft")}.jar"))
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -79,3 +82,8 @@ tasks.register("prepareServerTest") {
     }
 }
 tasks.matching { it.name == "runServerTest" }.configureEach { dependsOn("prepareServerTest") }
+
+// The server test sets up a worn backpack, so it compiles against the (optional) LumenBackpacks jar too.
+afterEvaluate {
+    dependencies { add("gametestCompileOnly", files("libs/lumenbackpacks-${property("deps.lumenbackpacks")}+${property("deps.minecraft")}.jar")) }
+}

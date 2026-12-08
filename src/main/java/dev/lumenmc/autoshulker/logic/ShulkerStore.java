@@ -69,20 +69,41 @@ public final class ShulkerStore {
         return moved;
     }
 
+    /** A place that can take items: a shulker stack in the inventory, or a shulker inside a backpack (see BackpackShulkers). */
+    public interface Box {
+        /** Already holds this item (same item and components). */
+        boolean holds(ItemStack like);
+
+        /** Moves as much of {@code in} as fits, shrinking it. Returns the count moved. Must never create or destroy items. */
+        int insert(ItemStack in);
+    }
+
+    public static Box boxOf(ItemStack box) { return new StackBox(box); }
+
+    private record StackBox(ItemStack box) implements Box {
+        @Override public boolean holds(ItemStack like) { return isShulker(box) && ShulkerStore.holds(box, like); }
+        @Override public int insert(ItemStack in) { return ShulkerStore.insert(box, in); }
+    }
+
     /**
      * Stores {@code in} into {@code boxes}: boxes that already hold the item first, then any box with room.
      * Returns the count moved; {@code in} shrinks by that much.
      */
     public static int store(List<ItemStack> boxes, ItemStack in) {
+        return storeInto(boxes.stream().<Box>map(StackBox::new).toList(), in);
+    }
+
+    /** Same as {@link #store} over any {@link Box}es, in the given order of preference. */
+    public static int storeInto(List<? extends Box> boxes, ItemStack in) {
         if (!storable(in)) return 0;
         int before = in.getCount();
-        for (ItemStack b : boxes) {
+        for (Box b : boxes) {
             if (in.isEmpty()) break;
-            if (isShulker(b) && holds(b, in)) insert(b, in);
+            if (b.holds(in)) b.insert(in);
         }
-        for (ItemStack b : boxes) {
+        for (Box b : boxes) {
             if (in.isEmpty()) break;
-            insert(b, in);
+            b.insert(in);
         }
         return before - in.getCount();
     }

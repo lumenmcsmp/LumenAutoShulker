@@ -82,4 +82,43 @@ class ShulkerStoreTest {
         assertEquals(30, total(box, new ItemStack(Items.STONE)));
         assertEquals(7, total(box, new ItemStack(Items.DIRT)));
     }
+
+    /** A fake box (stands in for a shulker inside a backpack): the Box interface is the only thing the store sees. */
+    private static final class FakeBox implements ShulkerStore.Box {
+        final ItemStack shulker = new ItemStack(Items.SHULKER_BOX);
+        final String name;
+        final List<String> log;
+        FakeBox(String name, List<String> log) { this.name = name; this.log = log; }
+        @Override public boolean holds(ItemStack like) { return ShulkerStore.holds(shulker, like); }
+        @Override public int insert(ItemStack in) { int n = ShulkerStore.insert(shulker, in); if (n > 0) log.add(name); return n; }
+    }
+
+    @Test
+    void boxesAreTriedInOrderHolderFirst() {
+        List<String> log = new java.util.ArrayList<>();
+        FakeBox inv = new FakeBox("inv", log), bag = new FakeBox("bag", log);
+        // order of preference: inventory box first, then backpack box
+        assertEquals(10, ShulkerStore.storeInto(List.of(inv, bag), new ItemStack(Items.DIRT, 10)));
+        assertEquals(List.of("inv"), log);
+        // now the bag box holds apples: it wins over the (empty for apples) inventory box
+        ShulkerStore.insert(bag.shulker, new ItemStack(Items.APPLE, 1));
+        log.clear();
+        assertEquals(4, ShulkerStore.storeInto(List.of(inv, bag), new ItemStack(Items.APPLE, 4)));
+        assertEquals(List.of("bag"), log);
+        assertEquals(5, total(bag.shulker, new ItemStack(Items.APPLE)));
+    }
+
+    @Test
+    void overflowToSecondBoxConservesAndNeverNests() {
+        List<String> log = new java.util.ArrayList<>();
+        FakeBox a = new FakeBox("a", log), b = new FakeBox("b", log);
+        for (int i = 0; i < 27; i++) ShulkerStore.insert(a.shulker, new ItemStack(Items.STONE, 64));
+        ItemStack in = new ItemStack(Items.DIRT, 100);
+        assertEquals(100, ShulkerStore.storeInto(List.of(a, b), in));
+        assertTrue(in.isEmpty());
+        assertEquals(100, total(b.shulker, new ItemStack(Items.DIRT)));
+        assertEquals(64 * 27, total(a.shulker, new ItemStack(Items.STONE)));
+        ItemStack box = new ItemStack(Items.DYED_SHULKER_BOX.red());
+        assertEquals(0, ShulkerStore.storeInto(List.of(a, b), box));
+    }
 }

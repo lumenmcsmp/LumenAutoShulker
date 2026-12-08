@@ -27,16 +27,21 @@ public final class Overflow {
         Inventory inv = p.getInventory();
         PrefsPayload prefs = PlayerPrefs.of(p);
         if (!prefs.filter().allows(stack)) return 0;
-        List<ItemStack> boxes = new ArrayList<>();
+        List<ShulkerStore.Box> boxes = new ArrayList<>();
         for (int i = 0; i < 36; i++) {
             ItemStack s = inv.getItem(i);
             if (!ShulkerStore.isShulker(s)) continue;
             if (prefs.skipLockedBoxes() && (prefs.lockMask() & (1L << i)) != 0) continue;
-            boxes.add(s);
+            boxes.add(ShulkerStore.boxOf(s));
+        }
+        // Shulkers inside the worn LumenBackpacks backpack (optional mod): after the inventory ones unless backpackFirst.
+        if (ServerConfig.get().useBackpackShulkers && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("lumenbackpacks")) {
+            List<ShulkerStore.Box> bag = BackpackShulkers.boxes(p);
+            if (!bag.isEmpty()) boxes.addAll(ServerConfig.get().backpackFirst ? 0 : boxes.size(), bag);
         }
         if (boxes.isEmpty()) return 0;
         ItemStack like = stack.copy();
-        int moved = ShulkerStore.store(boxes, stack);
+        int moved = ShulkerStore.storeInto(boxes, stack);
         if (moved > 0) {
             inv.setChanged();
             Notices.record(p, like, moved);
