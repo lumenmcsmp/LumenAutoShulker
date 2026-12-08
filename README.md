@@ -6,7 +6,7 @@ When your inventory is full, what you pick up and what you shift-click out of a 
 
 *Renamed from AutoShulker in 0.2.0 (config files are copied over once; update client and server together).*
 
-**Report issues to:** https://github.com/lumenmcsmp/AutoShulker/issues
+**Report issues to:** https://github.com/lumenmcsmp/LumenAutoShulker/issues
 
 An independent, from-scratch take on the idea of [Auto Shulker Inventory Loader](https://github.com/DennisTheGamer/auto-shulker-inventory) (MIT) by Dennis_thegamer. It shares no code with it.
 
