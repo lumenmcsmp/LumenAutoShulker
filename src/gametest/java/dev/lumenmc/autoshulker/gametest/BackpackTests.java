@@ -41,7 +41,7 @@ final class BackpackTests {
         c.enabled = true; c.autoPickup = true; c.shiftClick = true; c.useBackpackShulkers = true; c.backpackFirst = false;
         c.disabledDimensions.clear();
         PlayerPrefs.forget(p);
-        ItemStack bag = new ItemStack(ModItems.BACKPACK);
+        ItemStack bag = ModItems.backpack();
         WornBackpack.set(p, bag);
         ItemContainerView view = ItemContainers.backpacksOf(p).get(0);
         for (int i = 0; i < bagBoxes; i++) {
@@ -143,7 +143,7 @@ final class BackpackTests {
         Inventory inv = setup(0);
         WornBackpack.set(p, ItemStack.EMPTY);
         inv.setItem(30, ItemStack.EMPTY);
-        ItemStack carried = new ItemStack(ModItems.BACKPACK);
+        ItemStack carried = ModItems.backpack();
         inv.setItem(30, carried);
         ItemContainers.viewOf(carried).orElseThrow().insert(new ItemStack(Items.SHULKER_BOX));
         // inventory is full except the backpack slot itself; nothing is worn
