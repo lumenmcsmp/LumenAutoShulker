@@ -90,6 +90,7 @@ class ShulkerStoreTest {
         final List<String> log;
         FakeBox(String name, List<String> log) { this.name = name; this.log = log; }
         @Override public boolean holds(ItemStack like) { return ShulkerStore.holds(shulker, like); }
+        @Override public boolean holdsPlain(ItemStack like) { return false; }
         @Override public int insert(ItemStack in) { int n = ShulkerStore.insert(shulker, in); if (n > 0) log.add(name); return n; }
     }
 

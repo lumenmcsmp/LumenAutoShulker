@@ -32,10 +32,11 @@ public final class ShulkerStore {
                 && s.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).size() <= SLOTS;
     }
 
-    /** Can this stack go into a shulker at all (no shulkers inside shulkers, respects vanilla's nesting rule). */
+    /** Can this stack go into a shulker at all (no shulkers inside shulkers, no backpacks, respects vanilla's nesting rule). */
     public static boolean storable(ItemStack s) {
         return !s.isEmpty() && s.getItem().canFitInsideContainerItems()
-                && !(s.getItem() instanceof BlockItem bi && bi.getBlock() instanceof ShulkerBoxBlock);
+                && !(s.getItem() instanceof BlockItem bi && bi.getBlock() instanceof ShulkerBoxBlock)
+                && !SpecialItems.carriesBackpack(s);
     }
 
     /** Always read from the live stack: another mod may have changed it since the last look. */
@@ -51,6 +52,12 @@ public final class ShulkerStore {
 
     public static boolean holds(ItemStack box, ItemStack like) {
         for (ItemStack s : read(box)) if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, like)) return true;
+        return false;
+    }
+
+    /** Holds the ordinary version of {@code like}'s item (e.g. real compasses, for a mirror). */
+    private static boolean holdsPlain(ItemStack box, ItemStack like) {
+        for (ItemStack s : read(box)) if (!s.isEmpty() && s.is(like.getItem()) && !SpecialItems.isOwnType(s)) return true;
         return false;
     }
 
@@ -84,6 +91,9 @@ public final class ShulkerStore {
         /** Already holds this item (same item and components). */
         boolean holds(ItemStack like);
 
+        /** Holds ordinary items of the same base as {@code like} (see {@link SpecialItems#isOwnType}). */
+        boolean holdsPlain(ItemStack like);
+
         /** Moves as much of {@code in} as fits, shrinking it. Returns the count moved. Must never create or destroy items. */
         int insert(ItemStack in);
     }
@@ -92,6 +102,7 @@ public final class ShulkerStore {
 
     private record StackBox(ItemStack box) implements Box {
         @Override public boolean holds(ItemStack like) { return usable(box) && ShulkerStore.holds(box, like); }
+        @Override public boolean holdsPlain(ItemStack like) { return ShulkerStore.holdsPlain(box, like); }
         @Override public int insert(ItemStack in) { return ShulkerStore.insert(box, in); }
     }
 
@@ -107,6 +118,10 @@ public final class ShulkerStore {
     public static int storeInto(List<? extends Box> boxes, ItemStack in) {
         if (!storable(in)) return 0;
         int before = in.getCount();
+        if (SpecialItems.isOwnType(in)) { // a mirror must not disappear into the compass box
+            ItemStack like = in.copy();
+            boxes = boxes.stream().filter(b -> !b.holdsPlain(like)).toList();
+        }
         for (Box b : boxes) {
             if (in.isEmpty()) break;
             if (b.holds(in)) b.insert(in);

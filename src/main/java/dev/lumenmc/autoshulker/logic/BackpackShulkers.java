@@ -39,6 +39,11 @@ public final class BackpackShulkers {
         }
 
         @Override
+        public boolean holdsPlain(ItemStack like) {
+            return view.count(s -> s.is(like.getItem()) && !SpecialItems.isOwnType(s)) > 0;
+        }
+
+        @Override
         public int insert(ItemStack in) {
             if (!ShulkerStore.storable(in)) return 0;
             ItemStack rest = view.insert(in); // does not modify "in", returns what did not fit

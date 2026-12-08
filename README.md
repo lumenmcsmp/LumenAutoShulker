@@ -15,7 +15,7 @@ An independent, from-scratch take on the idea of [Auto Shulker Inventory Loader]
 - **Always mode (0.3.0):** with *Store pickups: Always*, items that pass your filter go into a shulker first, even with free slots. The default is *Only when inventory is full*.
 - **Item filter (0.3.0):** off, allow list (only listed items) or deny list (everything but listed). Entries are items or tags (`#minecraft:logs`). Edit it in the options screen: *Add item* (picker), *Add held item*, *Add tag*, X to remove. Applies to pickups and shift-click.
 - **Shift-click:** shift-clicking out of a container into a full inventory sends what is left to your shulkers.
-- Only inserts. Nothing is ever taken out of a shulker. Shulkers never go inside shulkers, stacked shulkers (Carpet, LumenStackableShulkers) are ignored (a stack is never split) and so are shulkers with an unopened loot table. Contents are read from the vanilla container component, so Easy Shulker Boxes works.
+- Only inserts. Nothing is ever taken out of a shulker. Shulkers never go inside shulkers, neither do LumenBackpacks backpacks (or anything carrying one); LumenMirror items and backpack power items are their own type (an allow list of the base item does not take them, and they never join a shulker holding that base item), stacked shulkers (Carpet, LumenStackableShulkers) are ignored (a stack is never split) and so are shulkers with an unopened loot table. Contents are read from the vanilla container component, so Easy Shulker Boxes works.
 - Everything runs on the server, so it also catches items given by other mods that call the normal inventory `add` (villager trades, rewards, etc.). Mods that move items with slot operations (TidyUp, StashRange, ChestToShulker) are not touched by this.
 
 ## Works with

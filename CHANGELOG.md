@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+No network or config format change.
+- Fixed: a LumenBackpacks backpack (or a chest item or bundle carrying one) could be stored inside a shulker on pickup, in "always" mode and on shift-click. It now stays out of shulkers. Detected by `custom_data` only, LumenBackpacks is not needed.
+- LumenMirror mirrors and markers and LumenBackpacks power items are now their own type: an allow list with `minecraft:compass` (etc.) no longer picks them up (a deny list still protects them), and they never go into a shulker that holds the ordinary base item.
+- Tests: both cases in the server test.
+
 ## 0.4.2
 Bug pass (no network or config format change; 0.4.x clients and servers keep working).
 - Fixed: when only part of a pickup fitted into the shulkers, `Inventory.add` still answered "all added", so callers that drop the leftover on failure (extra items from using an item, `/loot give`, ...) lost it, and item pickups double counted the stat. It now answers like vanilla (false while items are left).

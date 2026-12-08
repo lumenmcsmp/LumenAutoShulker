@@ -55,6 +55,8 @@ public class ServerStressTest implements ModInitializer {
             brokenServerConfig();
             filterRules();
             filterLimit();
+            backpackNeverBoxed();
+            specialItemsOwnType();
             fuzz();
             if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("lumenbackpacks")) new BackpackTests(player, this::check).run();
             else log("lumenbackpacks not loaded: backpack tests skipped");
@@ -325,6 +327,88 @@ public class ServerStressTest implements ModInitializer {
         ServerConfig.get().maxFilterEntries = dev.lumenmc.autoshulker.logic.ItemFilter.MAX_ENTRIES;
         dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
         log("filter size limit OK");
+    }
+
+    /** A stack carrying another mod's custom_data marker, built without that mod. */
+    private static ItemStack marked(Item base, String key, String value) {
+        ItemStack s = new ItemStack(base);
+        net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+        t.putString(key, value);
+        s.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(t));
+        s.set(net.minecraft.core.component.DataComponents.MAX_STACK_SIZE, 1);
+        return s;
+    }
+
+    private static int stacksInBoxes(Inventory inv) {
+        int n = 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack b = inv.getItem(i);
+            if (ShulkerStore.isShulker(b)) for (ItemStack s : ShulkerStore.read(b)) if (!s.isEmpty()) n++;
+        }
+        return n;
+    }
+
+    /** A backpack, or anything carrying one, must never end up inside a shulker. */
+    private void backpackNeverBoxed() {
+        ItemStack bag = marked(Items.CHEST, "lumenbackpacks", "backpack");
+        ItemStack chest = new ItemStack(Items.CHEST);
+        chest.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(bag.copy())));
+        ItemStack bundle = new ItemStack(Items.BUNDLE);
+        bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(
+                java.util.List.of(net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(chest))));
+        String[] names = {"backpack", "chest holding a backpack", "bundle holding a chest with a backpack"};
+        ItemStack[] cases = {bag, chest, bundle};
+        for (int c = 0; c < cases.length; c++) {
+            Inventory inv = fullInventory(5);
+            dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+            ItemStack in = cases[c].copy();
+            check(!inv.add(in) && in.getCount() == 1 && stacksInBoxes(inv) == 0, "pickup boxed a " + names[c]);
+
+            inv = fullInventory(5);
+            inv.setItem(20, ItemStack.EMPTY);
+            prefs(player, true, 0, java.util.List.of());
+            inv.add(cases[c].copy());
+            check(stacksInBoxes(inv) == 0 && !inv.getItem(20).isEmpty(), "always mode boxed a " + names[c]);
+
+            inv = fullInventory(5);
+            dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+            SimpleContainer from = new SimpleContainer(54);
+            from.setItem(4, cases[c].copy());
+            openChest(from).clicked(4, 0, ContainerInput.QUICK_MOVE, player);
+            check(stacksInBoxes(inv) == 0 && !from.getItem(4).isEmpty(), "shift-click boxed a " + names[c]);
+        }
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        log("backpack never boxed checked");
+    }
+
+    /** Mirrors, markers and power items are their own type, not their vanilla base item. */
+    private void specialItemsOwnType() {
+        ItemStack[] special = {marked(Items.COMPASS, "lumenmirror", "magic_mirror"), marked(Items.ECHO_SHARD, "lumenmirror", "place_marker"),
+                marked(Items.HEART_OF_THE_SEA, "lumenbackpacks", "power_magnet")};
+        for (ItemStack sp : special) {
+            Item base = sp.getItem();
+            String id = BuiltInName.of(sp);
+            Inventory inv = fullInventory(5);
+            prefs(player, false, 1, java.util.List.of(id));
+            ItemStack in = sp.copy();
+            check(!inv.add(in) && stacksInBoxes(inv) == 0, "allow list of " + id + " matched the special item");
+            prefs(player, false, 2, java.util.List.of(id));
+            in = sp.copy();
+            check(!inv.add(in) && stacksInBoxes(inv) == 0, "deny list of " + id + " no longer protects the special item");
+
+            dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+            inv = fullInventory(2, 6);
+            ShulkerStore.insert(inv.getItem(2), new ItemStack(base, 1));
+            check(inv.add(sp.copy()), "special item not stored in the free box " + id);
+            check(ShulkerStore.holds(inv.getItem(6), sp) && !ShulkerStore.holds(inv.getItem(2), sp), "special item went into the " + id + " box");
+            inv = fullInventory(2);
+            ShulkerStore.insert(inv.getItem(2), new ItemStack(base, 1));
+            in = sp.copy();
+            check(!inv.add(in) && in.getCount() == 1, "the only box, dedicated to " + id + ", swallowed the special item");
+        }
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        log("special items own type checked");
     }
 
     private void fuzz() {

@@ -78,7 +78,8 @@ public final class ItemFilter {
     /** May this stack be auto-stored under this filter? */
     public boolean allows(ItemStack s) {
         return switch (mode) {
-            case ALLOW -> matches(s);
+            // A listed base item does not allow a mirror or power item built on it; a deny entry still protects it.
+            case ALLOW -> !SpecialItems.isOwnType(s) && matches(s);
             case DENY -> !matches(s);
             default -> true;
         };
