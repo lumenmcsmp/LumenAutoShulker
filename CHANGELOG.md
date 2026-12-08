@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+- New per-player option "Store pickups": only when the inventory is full (default, as before) or always (eligible items go to your shulkers first, even with free slots)
+- New item filter: off, allow list (only listed) or deny list (all but listed). Entries are items or item tags. Edit it from the options screen: add from the item picker, add the item in your hand, add a tag by typing it, remove with the X button
+- The filter applies to pickups and shift-click leftovers. Shift-click still only stores leftovers when the inventory is full
+- Prefs payload (`prefs_v2`) carries the new fields; clients without them (0.2.x) keep the old behaviour. Update server and clients together: a 0.2.x server rejects the longer packet
+- Server cuts filter lists to `maxFilterEntries` (default 200, max 1000) and tells the player
+- New tests: filter rules, codec compat, size limit, always mode (unit + headless server)
+
 ## 0.2.1
 - TidyUp lock support now looks for LumenTidyUp (`lumentidyup`) first and falls back to the old TidyUp 0.3.x
 

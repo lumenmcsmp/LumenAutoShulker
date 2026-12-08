@@ -26,6 +26,7 @@ public final class Overflow {
         if (!ShulkerStore.storable(stack)) return 0;
         Inventory inv = p.getInventory();
         PrefsPayload prefs = PlayerPrefs.of(p);
+        if (!prefs.filter().allows(stack)) return 0;
         List<ItemStack> boxes = new ArrayList<>();
         for (int i = 0; i < 36; i++) {
             ItemStack s = inv.getItem(i);

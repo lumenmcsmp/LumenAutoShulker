@@ -8,7 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 
-/** Per-player settings at config/lumenautoshulker-client.json. The first three are sent to the server. */
+/** Per-player settings at config/lumenautoshulker-client.json. The first six (and the filter) are sent to the server. */
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static ClientConfig instance = new ClientConfig();
@@ -17,6 +17,12 @@ public final class ClientConfig {
     public boolean shiftClick = true;
     /** Leave shulkers in TidyUp-locked slots alone (needs TidyUp). */
     public boolean skipLockedBoxes = true;
+    /** Store eligible pickups even when the inventory is not full (default: only when full). */
+    public boolean alwaysStore = false;
+    /** 0 = no filter, 1 = only the listed items (allow list), 2 = everything but the listed (deny list). */
+    public int filterMode = 0;
+    /** Item ids ("minecraft:stone") and item tags ("#minecraft:logs"). */
+    public java.util.List<String> filterEntries = new java.util.ArrayList<>();
     public boolean actionBar = true;
     public boolean sound = false;
 
@@ -30,7 +36,10 @@ public final class ClientConfig {
                 LumenAutoShulker.LOGGER.info("Copied the old autoshulker-client.json to {}", file());
             if (Files.exists(file())) {
                 ClientConfig read = GSON.fromJson(Files.readString(file()), ClientConfig.class);
-                if (read != null) instance = read;
+                if (read != null) {
+                    if (read.filterEntries == null) read.filterEntries = new java.util.ArrayList<>();
+                    instance = read;
+                }
             }
         } catch (IOException | RuntimeException e) {
             LumenAutoShulker.LOGGER.error("Could not read {}, using defaults", file(), e);
@@ -43,6 +52,10 @@ public final class ClientConfig {
         } catch (IOException e) {
             LumenAutoShulker.LOGGER.error("Could not write {}", file(), e);
         }
+    }
+
+    public static dev.lumenmc.autoshulker.logic.ItemFilter filter() {
+        return new dev.lumenmc.autoshulker.logic.ItemFilter(instance.filterMode, instance.filterEntries);
     }
 
     /** TidyUp's lock mask by reflection (optional dependency). 0 when TidyUp is missing or anything fails. */

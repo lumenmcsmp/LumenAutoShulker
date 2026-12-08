@@ -49,6 +49,9 @@ public class ServerStressTest implements ModInitializer {
             shiftClickNotFull();
             disabledAndDimension();
             playerPrefs();
+            alwaysMode();
+            filterRules();
+            filterLimit();
             fuzz();
         } catch (Throwable t) {
             t.printStackTrace();
@@ -197,6 +200,81 @@ public class ServerStressTest implements ModInitializer {
         check(chest.getItem(0).getCount() == 5, "shift-click pref off still stored");
         dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
         log("player prefs and locks OK");
+    }
+
+    private static void prefs(ServerPlayer p, boolean always, int mode, java.util.List<String> entries) {
+        dev.lumenmc.autoshulker.server.PlayerPrefs.set(p, new dev.lumenmc.autoshulker.net.PrefsPayload(true, true, false, 0L, always,
+                new dev.lumenmc.autoshulker.logic.ItemFilter(mode, entries)));
+    }
+
+    private void alwaysMode() {
+        Inventory inv = fullInventory(5);
+        inv.setItem(20, ItemStack.EMPTY); // free slot: default mode must leave it vanilla
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        inv.add(new ItemStack(Items.DIRT, 10));
+        check(inBoxes(inv, Items.DIRT) == 0 && inv.getItem(20).is(Items.DIRT), "default mode used a shulker with room");
+        inv.setItem(20, ItemStack.EMPTY);
+        Map<String, Long> before = count(inv, null);
+        prefs(player, true, 0, java.util.List.of());
+        ItemStack in = new ItemStack(Items.DIRT, 70);
+        check(inv.add(in) && in.isEmpty(), "always: add failed");
+        check(inBoxes(inv, Items.DIRT) == 70 && inv.getItem(20).isEmpty(), "always: shulker holds " + inBoxes(inv, Items.DIRT));
+        before.merge("minecraft:dirt", 70L, Long::sum);
+        check(before.equals(count(inv, null)), "always: not conserved");
+        // no shulker at all: falls back to vanilla
+        Inventory inv2 = fullInventory();
+        inv2.setItem(20, ItemStack.EMPTY);
+        prefs(player, true, 0, java.util.List.of());
+        inv2.add(new ItemStack(Items.DIRT, 5));
+        check(inv2.getItem(20).is(Items.DIRT) && inv2.getItem(20).getCount() == 5, "always without shulker did not fall back");
+        // full shulker: remainder goes to vanilla slot
+        Inventory inv3 = fullInventory(0);
+        for (int i = 0; i < 27; i++) ShulkerStore.insert(inv3.getItem(0), new ItemStack(Items.STONE, 64));
+        inv3.setItem(20, ItemStack.EMPTY);
+        prefs(player, true, 0, java.util.List.of());
+        inv3.add(new ItemStack(Items.DIRT, 9));
+        check(inv3.getItem(20).is(Items.DIRT) && inBoxes(inv3, Items.STONE) == 27 * 64, "always with full shulker lost items");
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        log("always mode OK");
+    }
+
+    private void filterRules() {
+        Inventory inv = fullInventory(5);
+        // allow list, full-inventory mode
+        prefs(player, false, 1, java.util.List.of("minecraft:diamond"));
+        ItemStack dirt = new ItemStack(Items.DIRT, 8);
+        check(!inv.add(dirt) && dirt.getCount() == 8, "allow list stored an unlisted item");
+        check(inv.add(new ItemStack(Items.DIAMOND, 8)) && inBoxes(inv, Items.DIAMOND) == 8, "allow list did not store the listed item");
+        // deny list
+        prefs(player, false, 2, java.util.List.of("minecraft:diamond"));
+        ItemStack d2 = new ItemStack(Items.DIAMOND, 4);
+        check(!inv.add(d2) && d2.getCount() == 4, "deny list stored a denied item");
+        check(inv.add(new ItemStack(Items.DIRT, 4)) && inBoxes(inv, Items.DIRT) == 4, "deny list blocked an allowed item");
+        // always + allow list: unlisted stays vanilla (free slot)
+        inv.setItem(20, ItemStack.EMPTY);
+        prefs(player, true, 1, java.util.List.of("minecraft:diamond"));
+        inv.add(new ItemStack(Items.SAND, 3));
+        check(inv.getItem(20).is(Items.SAND) && inBoxes(inv, Items.SAND) == 0, "always+allow stored an unlisted item");
+        // shift-click respects the filter
+        Inventory inv2 = fullInventory(3);
+        prefs(player, false, 2, java.util.List.of("minecraft:diamond"));
+        SimpleContainer chest = new SimpleContainer(54);
+        chest.setItem(4, new ItemStack(Items.DIAMOND, 12));
+        openChest(chest).clicked(4, 0, ContainerInput.QUICK_MOVE, player);
+        check(chest.getItem(4).getCount() == 12 && inBoxes(inv2, Items.DIAMOND) == 0, "shift-click ignored the filter");
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        log("item filter OK");
+    }
+
+    private void filterLimit() {
+        java.util.List<String> many = new java.util.ArrayList<>();
+        for (int i = 0; i < 150; i++) many.add("test:item" + i);
+        ServerConfig.get().maxFilterEntries = 10;
+        prefs(player, false, 1, many);
+        check(dev.lumenmc.autoshulker.server.PlayerPrefs.of(player).filter().entries().size() == 10, "server did not cut the filter list");
+        ServerConfig.get().maxFilterEntries = dev.lumenmc.autoshulker.logic.ItemFilter.MAX_ENTRIES;
+        dev.lumenmc.autoshulker.server.PlayerPrefs.forget(player);
+        log("filter size limit OK");
     }
 
     private void fuzz() {

@@ -13,7 +13,16 @@ public final class PlayerPrefs {
 
     private PlayerPrefs() {}
 
-    public static void set(ServerPlayer p, PrefsPayload prefs) { BY_PLAYER.put(p.getUUID(), prefs); }
+    /** Stores the player's prefs; a filter longer than the server's limit is cut and the player is told. */
+    public static void set(ServerPlayer p, PrefsPayload prefs) {
+        int max = ServerConfig.get().filterLimit();
+        if (prefs.filter().entries().size() > max) {
+            prefs = new PrefsPayload(prefs.autoPickup(), prefs.shiftClick(), prefs.skipLockedBoxes(), prefs.lockMask(),
+                    prefs.always(), prefs.filter().limited(max));
+            p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("lumenautoshulker.filter_truncated", max));
+        }
+        BY_PLAYER.put(p.getUUID(), prefs);
+    }
 
     public static void forget(ServerPlayer p) { BY_PLAYER.remove(p.getUUID()); }
 

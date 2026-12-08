@@ -23,6 +23,11 @@ public final class ServerConfig {
     /** Dimension ids where the mod does nothing, e.g. "minecraft:the_end". */
     public List<String> disabledDimensions = new ArrayList<>();
 
+    /** Most entries a player's item filter may have (the server cuts longer lists). */
+    public int maxFilterEntries = dev.lumenmc.autoshulker.logic.ItemFilter.MAX_ENTRIES;
+
+    public int filterLimit() { return Math.max(0, Math.min(maxFilterEntries, 1000)); }
+
     public static ServerConfig get() { return current; }
 
     private static Path file() { return FabricLoader.getInstance().getConfigDir().resolve("lumenautoshulker-server.json"); }

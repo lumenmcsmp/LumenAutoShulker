@@ -26,7 +26,7 @@ public class LumenAutoShulkerClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || !ClientPlayNetworking.canSend(PrefsPayload.TYPE)) return;
             ClientConfig c = ClientConfig.get();
-            PrefsPayload now = new PrefsPayload(c.autoPickup, c.shiftClick, c.skipLockedBoxes, ClientConfig.tidyMask());
+            PrefsPayload now = new PrefsPayload(c.autoPickup, c.shiftClick, c.skipLockedBoxes, ClientConfig.tidyMask(), c.alwaysStore, ClientConfig.filter());
             if (!now.equals(lastSent)) {
                 ClientPlayNetworking.send(now);
                 lastSent = now;

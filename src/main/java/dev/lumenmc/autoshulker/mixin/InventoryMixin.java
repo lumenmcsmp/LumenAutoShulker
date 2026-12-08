@@ -12,6 +12,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Inventory.class)
 public abstract class InventoryMixin {
+    /** "Always" mode: eligible items go to shulkers first, even with room in the inventory; the rest continues as vanilla. */
+    @Inject(method = "add(ILnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
+    private void lumenautoshulker$always(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+        if (slot != -1 || stack.isEmpty()) return;
+        Inventory inv = (Inventory) (Object) this;
+        if (!(inv.player instanceof ServerPlayer sp) || !PlayerPrefs.pickup(sp) || !PlayerPrefs.of(sp).always() || !Overflow.active(sp)) return;
+        if (Overflow.toShulkers(sp, stack) > 0 && stack.isEmpty()) cir.setReturnValue(true);
+    }
+
     /** add(ItemStack) delegates here with slot -1 (automatic placement): whatever vanilla could not place goes to shulkers. */
     @Inject(method = "add(ILnet/minecraft/world/item/ItemStack;)Z", at = @At("RETURN"), cancellable = true)
     private void lumenautoshulker$overflow(int slot, ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
