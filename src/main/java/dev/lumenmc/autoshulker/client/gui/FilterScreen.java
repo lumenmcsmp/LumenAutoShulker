@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
@@ -56,12 +57,21 @@ final class FilterScreen {
 
     private static Component label(String s) {
         if (s.startsWith("#")) return Component.translatable("lumenautoshulker.filter.tag", s.substring(1));
-        return stackOf(s).isEmpty() ? Component.literal(s) : stackOf(s).getHoverName();
+        ItemStack stack = stackOf(s);
+        if (!stack.isEmpty()) return stack.getHoverName();
+        Item item = itemOf(s);
+        return item == null ? Component.literal(s) : Component.translatable(item.getDescriptionId());
     }
 
-    private static ItemStack stackOf(String id) {
+    private static Item itemOf(String id) {
         Identifier i = Identifier.tryParse(id);
-        return i == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.getOptional(i).map(ItemStack::new).orElse(ItemStack.EMPTY);
+        return i == null ? null : BuiltInRegistries.ITEM.getOptional(i).orElse(null);
+    }
+
+    /** EMPTY (a text only row) on the title screen: item components are bound when a world loads, new ItemStack would crash. */
+    private static ItemStack stackOf(String id) {
+        Item item = itemOf(id);
+        return item == null || !item.builtInRegistryHolder().areComponentsBound() ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     private static void add(List<String> data, String raw, Runnable reopen) {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+- Fixed: opening the item filter list from Mod Menu on the title screen (no world loaded) with a non-empty list crashed with "Components not bound yet". Without a world the rows now show names without icons.
+- Tests: headless regression test (the unit tests now use one JVM per class).
+
 ## 0.4.3
 No network or config format change.
 - Fixed: a LumenBackpacks backpack (or a chest item or bundle carrying one) could be stored inside a shulker on pickup, in "always" mode and on shift-click. It now stays out of shulkers. Detected by `custom_data` only, LumenBackpacks is not needed.

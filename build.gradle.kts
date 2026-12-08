@@ -25,12 +25,16 @@ dependencies {
     // LumenBackpacks: optional server-side API (backpack shulkers). Release jar in libs/, not committed. Only logic/BackpackShulkers touches it.
     compileOnly(files("libs/lumenbackpacks-${property("deps.lumenbackpacks")}+${property("deps.minecraft")}.jar"))
     localRuntime(files("libs/lumenbackpacks-${property("deps.lumenbackpacks")}+${property("deps.minecraft")}.jar"))
+    testRuntimeOnly(files("libs/lumenui-${property("deps.lumenui")}+${property("deps.minecraft")}.jar")) // reflection on FilterScreen
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    forkEvery = 1 // FilterScreenNoWorldTest needs a JVM where no other test bound the item components
+}
 
 java {
     withSourcesJar()
