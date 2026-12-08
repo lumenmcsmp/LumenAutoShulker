@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.leivur.autoshulker.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": ["InventoryMixin", "AbstractContainerMenuMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

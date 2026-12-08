@@ -1,30 +1,30 @@
 {
   "schemaVersion": 1,
-  "id": "autoshulker",
+  "id": "lumenautoshulker",
   "version": "${version}",
-  "name": "AutoShulker",
-  "description": "When your inventory is full, picked-up and shift-clicked items go into the shulker boxes you carry. Never empties a shulker.\n\nInspired by Auto Shulker Inventory Loader (MIT) by Dennis_thegamer.\nReport issues to: https://github.com/lumenmcsmp/AutoShulker/issues",
+  "name": "LumenAutoShulker",
+  "description": "When your inventory is full, picked-up and shift-clicked items go into the shulker boxes you carry. Never empties a shulker.\n\nInspired by Auto Shulker Inventory Loader (MIT) by Dennis_thegamer.\nReport issues to: https://github.com/lumenmcsmp/LumenAutoShulker/issues",
   "authors": ["LumenMC"],
   "contact": {
-    "homepage": "https://github.com/lumenmcsmp/AutoShulker",
-    "sources": "https://github.com/lumenmcsmp/AutoShulker",
-    "issues": "https://github.com/lumenmcsmp/AutoShulker/issues"
+    "homepage": "https://github.com/lumenmcsmp/LumenAutoShulker",
+    "sources": "https://github.com/lumenmcsmp/LumenAutoShulker",
+    "issues": "https://github.com/lumenmcsmp/LumenAutoShulker/issues"
   },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.leivur.autoshulker.AutoShulker"],
-    "client": ["dev.leivur.autoshulker.client.AutoShulkerClient"],
-    "modmenu": ["dev.leivur.autoshulker.client.ModMenuIntegration"]
+    "main": ["dev.lumenmc.autoshulker.LumenAutoShulker"],
+    "client": ["dev.lumenmc.autoshulker.client.LumenAutoShulkerClient"],
+    "modmenu": ["dev.lumenmc.autoshulker.client.ModMenuIntegration"]
   },
-  "mixins": ["autoshulker.mixins.json"],
+  "mixins": ["lumenautoshulker.mixins.json"],
   "depends": {
     "fabricloader": ">=0.19.3",
     "minecraft": "~26.3-",
     "java": ">=25",
     "fabric-api": "*"
   },
-  "recommends": { "leivurui": ">=0.2.0" },
+  "recommends": { "lumenui": ">=0.3.0" },
   "suggests": { "modmenu": "*" },
-  "icon": "assets/autoshulker/icon.png"
+  "icon": "assets/lumenautoshulker/icon.png"
 }

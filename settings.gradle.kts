@@ -7,4 +7,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "AutoShulker"
+rootProject.name = "LumenAutoShulker"

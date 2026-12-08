@@ -1,8 +1,10 @@
-# AutoShulker
+# LumenAutoShulker
 
-![AutoShulker](docs/thumbnail.png)
+![LumenAutoShulker](docs/thumbnail.png)
 
 When your inventory is full, what you pick up and what you shift-click out of a container goes into the **shulker boxes you carry**, instead of being left on the ground or in the chest. It never empties a shulker. Fabric, Minecraft 26.3. Install it on the server; install it on the client too for the options, the message and TidyUp lock support.
+
+*Renamed from AutoShulker in 0.2.0 (config files are copied over once; update client and server together).*
 
 **Report issues to:** https://github.com/lumenmcsmp/AutoShulker/issues
 
@@ -17,15 +19,15 @@ An independent, from-scratch take on the idea of [Auto Shulker Inventory Loader]
 ## Works with
 - **TidyUp:** with *Skip shulkers in locked slots* on (the default), a shulker in a slot you locked with TidyUp is never filled automatically (handy for bulk storage shulkers). The lock mask is read by reflection and sent to the server when it changes.
 - **StashRange / ChestToShulker:** same rule (insert only, matching shulker first), no conflicts: they use slot operations, not the inventory `add` this mod hooks.
-- **LeivurUI** (optional, client): options screen through Mod Menu.
+- **LumenUI** (optional, client): options screen through Mod Menu.
 
 ## Options
-- Client (`config/autoshulker-client.json`, sent to the server): store pickups, store shift-click leftovers, skip locked shulkers, show message (the action bar message can be turned off), play sound.
-- Server (`config/autoshulker-server.json`): `enabled`, `autoPickup`, `shiftClick`, `disabledDimensions`. Operators: `/autoshulker show | reload | set <option> <true|false> | dimension add|remove <id>`. A broken config file is never overwritten.
+- Client (`config/lumenautoshulker-client.json`, sent to the server): store pickups, store shift-click leftovers, skip locked shulkers, show message (the action bar message can be turned off), play sound.
+- Server (`config/lumenautoshulker-server.json`): `enabled`, `autoPickup`, `shiftClick`, `disabledDimensions`. Operators: `/autoshulker show | reload | set <option> <true|false> | dimension add|remove <id>`. A broken config file is never overwritten.
 - Players without the mod get the defaults (everything on, no locks, no message).
 
 ## Building
-`./gradlew build`. Put `leivurui-<version>+26.3.jar` in `libs/` (not committed). Tests: `./gradlew test` and the headless `./gradlew runServerTest` (real inventory adds and shift-clicks, item conservation counted inside shulkers).
+`./gradlew build`. Put `lumenui-<version>+26.3.jar` in `libs/` (not committed). Tests: `./gradlew test` and the headless `./gradlew runServerTest` (real inventory adds and shift-clicks, item conservation counted inside shulkers).
 
 ## License
 MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,12 @@
+{
+  "lumenautoshulker.stored": "%s x %s guardados en shulkers",
+  "lumenautoshulker.options.title": "LumenAutoShulker",
+  "lumenautoshulker.options.pickup": "Guardar lo que recogés cuando está lleno",
+  "lumenautoshulker.options.pickup_tip": "Lo que levantás y no entra va a tus shulkers.",
+  "lumenautoshulker.options.shift": "Guardar el resto del shift-click",
+  "lumenautoshulker.options.shift_tip": "Si hacés shift-click desde un contenedor con el inventario lleno, lo que sobra va a las shulkers.",
+  "lumenautoshulker.options.skip_locked": "Saltear shulkers en slots bloqueados",
+  "lumenautoshulker.options.skip_locked_tip": "Necesita TidyUp. Una shulker en un slot bloqueado nunca se llena sola.",
+  "lumenautoshulker.options.actionbar": "Mostrar mensaje",
+  "lumenautoshulker.options.sound": "Reproducir sonido"
+}

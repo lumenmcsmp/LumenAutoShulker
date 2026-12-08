@@ -1,0 +1,12 @@
+{
+  "lumenautoshulker.stored": "%s x %s stored in shulkers",
+  "lumenautoshulker.options.title": "LumenAutoShulker",
+  "lumenautoshulker.options.pickup": "Store pickups when full",
+  "lumenautoshulker.options.pickup_tip": "Items you pick up that do not fit go into your shulker boxes.",
+  "lumenautoshulker.options.shift": "Store shift-click leftovers",
+  "lumenautoshulker.options.shift_tip": "Shift-clicking out of a container into a full inventory sends the rest to shulkers.",
+  "lumenautoshulker.options.skip_locked": "Skip shulkers in locked slots",
+  "lumenautoshulker.options.skip_locked_tip": "Needs TidyUp. A shulker in a slot you locked is never filled automatically.",
+  "lumenautoshulker.options.actionbar": "Show message",
+  "lumenautoshulker.options.sound": "Play sound"
+}
