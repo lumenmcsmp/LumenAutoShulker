@@ -4,7 +4,7 @@
 
 When your inventory is full, what you pick up and what you shift-click out of a container goes into the **shulker boxes you carry**, instead of being left on the ground or in the chest. It never empties a shulker. Fabric, Minecraft 26.3. Install it on the server; install it on the client too for the options, the message and TidyUp lock support.
 
-**Report issues to:** https://github.com/LeivurGargiulo/AutoShulker/issues
+**Report issues to:** https://github.com/lumenmcsmp/AutoShulker/issues
 
 An independent, from-scratch take on the idea of [Auto Shulker Inventory Loader](https://github.com/DennisTheGamer/auto-shulker-inventory) (MIT) by Dennis_thegamer. It shares no code with it.
 

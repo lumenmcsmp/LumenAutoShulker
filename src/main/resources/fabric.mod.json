@@ -3,12 +3,12 @@
   "id": "autoshulker",
   "version": "${version}",
   "name": "AutoShulker",
-  "description": "When your inventory is full, picked-up and shift-clicked items go into the shulker boxes you carry. Never empties a shulker.\n\nInspired by Auto Shulker Inventory Loader (MIT) by Dennis_thegamer.\nReport issues to: https://github.com/LeivurGargiulo/AutoShulker/issues",
-  "authors": ["LeivurGargiulo"],
+  "description": "When your inventory is full, picked-up and shift-clicked items go into the shulker boxes you carry. Never empties a shulker.\n\nInspired by Auto Shulker Inventory Loader (MIT) by Dennis_thegamer.\nReport issues to: https://github.com/lumenmcsmp/AutoShulker/issues",
+  "authors": ["LumenMC"],
   "contact": {
-    "homepage": "https://github.com/LeivurGargiulo/AutoShulker",
-    "sources": "https://github.com/LeivurGargiulo/AutoShulker",
-    "issues": "https://github.com/LeivurGargiulo/AutoShulker/issues"
+    "homepage": "https://github.com/lumenmcsmp/AutoShulker",
+    "sources": "https://github.com/lumenmcsmp/AutoShulker",
+    "issues": "https://github.com/lumenmcsmp/AutoShulker/issues"
   },
   "license": "MIT",
   "environment": "*",
