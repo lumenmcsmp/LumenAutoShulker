@@ -5,6 +5,9 @@ import dev.lumenmc.autoshulker.logic.ShulkerStore;
 import dev.lumenmc.autoshulker.net.PrefsPayload;
 import dev.lumenmc.autoshulker.server.PlayerPrefs;
 import dev.lumenmc.autoshulker.server.ServerConfig;
+import dev.lumenmc.backpacks.BackpackAccess;
+import dev.lumenmc.backpacks.BackpackMenu;
+import dev.lumenmc.backpacks.Config;
 import dev.lumenmc.backpacks.ModItems;
 import dev.lumenmc.backpacks.WornBackpack;
 import dev.lumenmc.backpacks.api.ItemContainerView;
@@ -19,7 +22,7 @@ import net.minecraft.world.item.Items;
 
 /** Server test with BOTH mods loaded: shulkers inside the worn LumenBackpacks backpack. Only created when that mod is present. */
 final class BackpackTests {
-    private final ServerPlayer p;
+    private ServerPlayer p;
     private final BiConsumer<Boolean, String> check;
 
     BackpackTests(ServerPlayer p, BiConsumer<Boolean, String> check) {
@@ -84,6 +87,10 @@ final class BackpackTests {
         carriedBackpackIgnored();
         fullBagShulkerKeepsRemainder();
         noBackpackNoChange();
+        // a FakePlayer cannot open menus, so the window case uses a player with a (dummy) connection
+        ServerPlayer fake = p;
+        p = realPlayer(fake);
+        try { highSlotShulkers(); } finally { p.getInventory().clearContent(); WornBackpack.set(p, ItemStack.EMPTY); p = fake; }
         System.out.println("[LumenAutoShulker test] backpack shulkers OK");
         WornBackpack.set(p, ItemStack.EMPTY);
         p.getInventory().clearContent();
@@ -166,5 +173,71 @@ final class BackpackTests {
         WornBackpack.set(p, ItemStack.EMPTY);
         ItemStack in = new ItemStack(Items.DIRT, 5);
         ok(!inv.add(in) && in.getCount() == 5, "nothing worn but items were stored");
+    }
+
+    private static ServerPlayer realPlayer(ServerPlayer like) {
+        var server = like.level().getServer();
+        ServerPlayer sp = new ServerPlayer(server, server.overworld(), new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "HighBag"),
+                net.minecraft.server.level.ClientInformation.createDefault());
+        new net.minecraft.server.network.ServerGamePacketListenerImpl(server,
+                new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), sp,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(sp.getGameProfile(), false));
+        return sp;
+    }
+
+    /** 108-slot backpack: 60 filler stacks first so the two shulkers sit at slots 60 and 61 (above the old 54 limit). */
+    private Inventory highSetup() {
+        Config.INSTANCE.storageSlots = 108;
+        Inventory inv = setup(0);
+        ItemContainerView bag = ItemContainers.backpacksOf(p).get(0);
+        ok(bag.size() >= 108, "108-slot backpack reports size " + bag.size());
+        for (int i = 0; i < 60; i++) ok(bag.insert(new ItemStack(Items.COBBLESTONE, 64)).isEmpty(), "filler " + i);
+        for (int i = 0; i < 2; i++) ok(bag.insert(new ItemStack(Items.SHULKER_BOX)).isEmpty(), "high shulker " + i);
+        return inv;
+    }
+
+    private void highSlotShulkers() {
+        try {
+            Inventory inv = highSetup();
+            ok(ItemContainers.shulkersInBackpacks(p).size() == 2, "shulkers above slot 54 not seen: " + ItemContainers.shulkersInBackpacks(p).size());
+            ok(dev.lumenmc.autoshulker.logic.BackpackShulkers.boxes(p).size() == 2, "BackpackShulkers missed high shulkers");
+            int dirt = total(Items.DIRT);
+            ItemStack in = new ItemStack(Items.DIRT, 100);
+            ok(inv.add(in) && in.isEmpty(), "high: pickup not absorbed");
+            ok(inBag(Items.DIRT) == 100 && total(Items.DIRT) == dirt + 100, "high: not conserved (worn, closed)");
+            ok(ItemContainers.backpacksOf(p).get(0).count(s -> s.is(Items.DIRT)) == 0, "high: dirt loose in backpack");
+
+            // worn + window open + scrolled to the end
+            ok(BackpackAccess.openWorn(p), "could not open the worn backpack");
+            BackpackMenu m = BackpackAccess.openMenu(p);
+            ok(m != null && m.totalStorageSlots() == 108, "window size");
+            ok(m.scrollTo(m.maxScroll()) && m.scrollRow() == m.maxScroll(), "scroll failed");
+            int apples = total(Items.APPLE);
+            ItemStack a = new ItemStack(Items.APPLE, 64);
+            ok(inv.add(a) && a.isEmpty(), "high: pickup with window open not absorbed");
+            ok(inBag(Items.APPLE) == 64 && total(Items.APPLE) == apples + 64, "high: not conserved (window open, scrolled)");
+            ok(inBag(Items.DIRT) == 100, "high: dirt changed while window open");
+            // the open window and the stack agree
+            int seen = 0;
+            for (int i = 0; i < m.totalStorageSlots(); i++) {
+                ItemStack st = m.container().getItem(i);
+                if (st.getItem() == Items.SHULKER_BOX) seen++;
+            }
+            ok(seen == 2, "window view lost the shulkers: " + seen);
+            m.scrollTo(0);
+            ItemStack b = new ItemStack(Items.SAND, 30);
+            ok(inv.add(b) && b.isEmpty() && inBag(Items.SAND) == 30, "high: pickup after scrolling back");
+            p.closeContainer();
+            ok(inBag(Items.DIRT) == 100 && inBag(Items.APPLE) == 64 && inBag(Items.SAND) == 30, "high: lost items on close");
+
+            // config lowered: a full backpack is never trimmed, high shulkers keep working
+            Config.INSTANCE.storageSlots = 54;
+            ok(ItemContainers.shulkersInBackpacks(p).size() == 2, "high: shulkers lost after lowering config");
+            ItemStack c = new ItemStack(Items.DIRT, 10);
+            ok(inv.add(c) && c.isEmpty() && inBag(Items.DIRT) == 110, "high: pickup after lowering config");
+        } finally {
+            Config.INSTANCE.storageSlots = 54;
+            p.closeContainer();
+        }
     }
 }

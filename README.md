@@ -21,7 +21,7 @@ An independent, from-scratch take on the idea of [Auto Shulker Inventory Loader]
 ## Works with
 - **TidyUp:** with *Skip shulkers in locked slots* on (the default), a shulker in a slot you locked with TidyUp is never filled automatically (handy for bulk storage shulkers). The lock mask is read by reflection and sent to the server when it changes.
 - **StashRange / ChestToShulker:** same rule (insert only, matching shulker first), no conflicts: they use slot operations, not the inventory `add` this mod hooks.
-- **LumenBackpacks** (optional, server, 0.4.0): shulker boxes inside the backpack you are *wearing* count like inventory ones (same rules: insert only, filter, when-full/always, matching shulker first). Inventory shulkers are tried first unless `backpackFirst` is on. Backpacks only carried in the inventory are ignored. Turn off with `useBackpackShulkers: false`.
+- **LumenBackpacks** (optional, server, 0.4.0 or newer): shulker boxes inside the backpack you are *wearing* count like inventory ones (same rules: insert only, filter, when-full/always, matching shulker first). Inventory shulkers are tried first unless `backpackFirst` is on. Backpacks only carried in the inventory are ignored. Turn off with `useBackpackShulkers: false`.
 - **LumenUI** (optional, client): options screen through Mod Menu.
 
 ## Options

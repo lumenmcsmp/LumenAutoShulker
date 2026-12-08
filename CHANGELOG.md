@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+- Works with LumenBackpacks 0.4.0 (27/54/81/108 slots, scrolling): shulkers in any storage slot, including above slot 54, are used, with the backpack worn and its window open and scrolled. Now requires LumenBackpacks >=0.4.0 for the integration (`recommends` updated).
+- Keybinds are now unbound by default: this mod registers no key (checked), nothing to change.
+- Tests: 108-slot backpack with shulkers in slots 60-61 (closed, window open and scrolled, config lowered, item conservation by count). Server test port 25817.
+
 ## 0.4.0
 - Shulkers inside the worn LumenBackpacks backpack are used too (optional mod, server side, through its container API). Same rules as inventory shulkers: insert only, never nested, player filter and when-full/always mode apply, a shulker already holding the item goes first, then any with room
 - Order: inventory shulkers before backpack ones by default. A backpack shulker that already holds the item still beats an empty inventory shulker
