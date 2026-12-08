@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- TidyUp lock support now looks for LumenTidyUp (`lumentidyup`) first and falls back to the old TidyUp 0.3.x
+
 ## 0.2.0
 - Renamed from AutoShulker to LumenAutoShulker (mod id `lumenautoshulker`, package `dev.lumenmc.autoshulker`, jar `lumenautoshulker-<version>+26.3.jar`)
 - Network channels moved to the `lumenautoshulker` namespace: old 0.1.0 clients and servers no longer talk to this version, update both sides

@@ -47,9 +47,16 @@ public final class ClientConfig {
 
     /** TidyUp's lock mask by reflection (optional dependency). 0 when TidyUp is missing or anything fails. */
     public static long tidyMask() {
-        if (!FabricLoader.getInstance().isModLoaded("tidyup")) return 0L;
+        FabricLoader fl = FabricLoader.getInstance();
+        if (!fl.isModLoaded("lumentidyup") && !fl.isModLoaded("tidyup")) return 0L;
         try {
-            Object r = Class.forName("dev.leivur.tidyup.client.LockStore").getMethod("mask").invoke(null);
+            Class<?> c;
+            try {
+                c = Class.forName("dev.lumenmc.tidyup.client.LockStore");
+            } catch (ClassNotFoundException e) {
+                c = Class.forName("dev.leivur.tidyup.client.LockStore");
+            }
+            Object r = c.getMethod("mask").invoke(null);
             return r instanceof Long l ? l : 0L;
         } catch (ReflectiveOperationException | RuntimeException e) {
             return 0L;
